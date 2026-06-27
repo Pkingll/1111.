@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بطاقات مراجعة - الوحدة الأولى</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #d4a843;
+            --gold-light: #f0d78c;
+            --gold-dark: #b8860b;
+            --dark: #1a1a2e;
+            --darker: #0f0f1a;
+            --card-bg: #16213e;
+            --card-bg-alt: #1e2a4a;
+            --text-light: #e8e8e8;
+            --text-muted: #a0a0a0;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --info: #3498db;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tajawal', 'Amiri', sans-serif;
+            background: var(--darker);
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Background Pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(212, 168, 67, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(212, 168, 67, 0.05) 0%, transparent 50%),
+                url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d4a843' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            z-index: -1;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 40px 20px 20px;
+            position: relative;
+        }
+
+        .header h1 {
+            font-family: 'Amiri', serif;
+            font-size: 2.5rem;
+            color: var(--gold);
+            text-shadow: 0 0 20px rgba(212, 168, 67, 0.3);
+            margin-bottom: 10px;
+        }
+
+        .header .subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .header .decoration {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .header .decoration .line {
+            width: 80px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+        }
+
+        .header .decoration .icon {
+            color: var(--gold);
+            font-size: 1.5rem;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            max-width: 800px;
+            margin: 0 auto 30px;
+            padding: 0 20px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--dark);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-light));
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            width: 0%;
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 20px;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3));
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-20px); }
+            100% { transform: translateX(20px); }
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-top: 8px;
+            color: var(--gold);
+            font-size: 0.9rem;
+        }
+
+        /* Filter Buttons */
+        .filter-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            padding: 0 20px;
+            margin-bottom: 30px;
+        }
+
+        .filter-btn {
+            background: var(--card-bg);
+            border: 1px solid rgba(212, 168, 67, 0.2);
+            color: var(--text-muted);
+            padding: 8px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--gold);
+            color: var(--darker);
+            border-color: var(--gold);
+            box-shadow: 0 0 15px rgba(212, 168, 67, 0.3);
+        }
+
+        /* Cards Grid */
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px 50px;
+        }
+
+        @media (max-width: 400px) {
+            .cards-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Flip Card */
+        .flip-card {
+            perspective: 1000px;
+            height: 280px;
+            cursor: pointer;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 16px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .flip-card-front {
+            background: linear-gradient(135deg, var(--card-bg) 0%, var(--card-bg-alt) 100%);
+            border: 1px solid rgba(212, 168, 67, 0.15);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .flip-card-back {
+            background: linear-gradient(135deg, var(--card-bg-alt) 0%, var(--card-bg) 100%);
+            border: 1px solid rgba(212, 168, 67, 0.2);
+            transform: rotateY(180deg);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Card Front Content */
+        .card-number {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            width: 32px;
+            height: 32px;
+            background: rgba(212, 168, 67, 0.1);
+            border: 1px solid rgba(212, 168, 67, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold);
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .card-category {
+            display: inline-block;
+            background: rgba(212, 168, 67, 0.1);
+            color: var(--gold);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            margin-bottom: 12px;
+            align-self: flex-start;
+            border: 1px solid rgba(212, 168, 67, 0.2);
+        }
+
+        .card-question {
+            font-family: 'Amiri', serif;
+            font-size: 1.3rem;
+            color: var(--text-light);
+            line-height: 1.8;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+        }
+
+        .card-hint {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .flip-icon {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            color: var(--gold);
+            opacity: 0.5;
+            font-size: 1.2rem;
+        }
+
+        /* Card Back Content */
+        .card-answer {
+            font-size: 1rem;
+            line-height: 1.9;
+            color: var(--text-light);
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        .card-answer::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .card-answer::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .card-answer::-webkit-scrollbar-thumb {
+            background: var(--gold-dark);
+            border-radius: 2px;
+        }
+
+        .card-answer strong {
+            color: var(--gold-light);
+        }
+
+        .card-answer em {
+            color: var(--gold);
+            font-style: normal;
+            font-weight: 500;
+        }
+
+        .card-answer .ayah {
+            display: block;
+            background: rgba(212, 168, 67, 0.08);
+            border-right: 3px solid var(--gold);
+            padding: 8px 12px;
+            margin: 8px 0;
+            border-radius: 0 8px 8px 0;
+            font-family: 'Amiri', serif;
+            color: var(--gold-light);
+        }
+
+        .card-answer ul {
+            padding-right: 20px;
+            margin: 8px 0;
+        }
+
+        .card-answer li {
+            margin-bottom: 5px;
+            color: var(--text-light);
+        }
+
+        .card-answer li::marker {
+            color: var(--gold);
+        }
+
+        /* Card Actions */
+        .card-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(212, 168, 67, 0.1);
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .btn-know {
+            background: rgba(46, 204, 113, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(46, 204, 113, 0.3);
+        }
+
+        .btn-know:hover, .btn-know.active {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-dont-know {
+            background: rgba(231, 76, 60, 0.15);
+            color: var(--danger);
+            border: 1px solid rgba(231, 76, 60, 0.3);
+        }
+
+        .btn-dont-know:hover, .btn-dont-know.active {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-review {
+            background: rgba(243, 156, 18, 0.15);
+            color: var(--warning);
+            border: 1px solid rgba(243, 156, 18, 0.3);
+        }
+
+        .btn-review:hover, .btn-review.active {
+            background: var(--warning);
+            color: white;
+        }
+
+        /* Card Status Indicators */
+        .flip-card.known .flip-card-front {
+            border-color: rgba(46, 204, 113, 0.4);
+            box-shadow: 0 8px 32px rgba(46, 204, 113, 0.1);
+        }
+
+        .flip-card.unknown .flip-card-front {
+            border-color: rgba(231, 76, 60, 0.4);
+            box-shadow: 0 8px 32px rgba(231, 76, 60, 0.1);
+        }
+
+        .flip-card.review .flip-card-front {
+            border-color: rgba(243, 156, 18, 0.4);
+            box-shadow: 0 8px 32px rgba(243, 156, 18, 0.1);
+        }
+
+        .status-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: none;
+        }
+
+        .flip-card.known .status-badge { display: block; background: var(--success); }
+        .flip-card.unknown .status-badge { display: block; background: var(--danger); }
+        .flip-card.review .status-badge { display: block; background: var(--warning); }
+
+        /* Floating Stats */
+        .stats-bar {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(22, 33, 62, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(212, 168, 67, 0.2);
+            border-radius: 16px;
+            padding: 12px 25px;
+            display: flex;
+            gap: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            z-index: 100;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .stat-value.known { color: var(--success); }
+        .stat-value.unknown { color: var(--danger); }
+        .stat-value.review { color: var(--warning); }
+        .stat-value.total { color: var(--gold); }
+
+        .stat-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Reset Button */
+        .reset-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(22, 33, 62, 0.9);
+            border: 1px solid rgba(212, 168, 67, 0.2);
+            color: var(--gold);
+            padding: 10px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .reset-btn:hover {
+            background: var(--gold);
+            color: var(--darker);
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .flip-card {
+            animation: fadeInUp 0.5s ease forwards;
+            opacity: 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.8rem; }
+            .cards-container { grid-template-columns: 1fr; }
+            .stats-bar {
+                gap: 15px;
+                padding: 10px 15px;
+                width: 90%;
+                justify-content: space-around;
+            }
+            .flip-card { height: 300px; }
+        }
+    </style>
+</head>
+<body>
+
+    <button class="reset-btn" onclick="resetAll()">
+        <span>↻</span> إعادة تعيين
+    </button>
+
+    <div class="header">
+        <h1>بطاقات مراجعة</h1>
+        <p class="subtitle">الوحدة الأولى - العقيدة الإسلامية</p>
+        <div class="decoration">
+            <div class="line"></div>
+            <span class="icon">☪</span>
+            <div class="line"></div>
+        </div>
+    </div>
+
+    <div class="progress-container">
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-text" id="progressText">0% مكتمل</div>
+    </div>
+
+    <div class="filter-container">
+        <button class="filter-btn active" onclick="filterCards('all')">الكل</button>
+        <button class="filter-btn" onclick="filterCards('known')">✓ أحسنتها</button>
+        <button class="filter-btn" onclick="filterCards('unknown')">✗ تحتاج مراجعة</button>
+        <button class="filter-btn" onclick="filterCards('review')">⚠ مراجعة لاحقة</button>
+    </div>
+
+    <div class="cards-container" id="cardsContainer"></div>
+
+    <div class="stats-bar">
+        <div class="stat-item">
+            <div class="stat-value known" id="statKnown">0</div>
+            <div class="stat-label">أحسنتها</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value unknown" id="statUnknown">0</div>
+            <div class="stat-label">تحتاج مراجعة</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value review" id="statReview">0</div>
+            <div class="stat-label">مراجعة لاحقة</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value total" id="statTotal">0</div>
+            <div class="stat-label">المجموع</div>
+        </div>
+    </div>
+
+    <script>
+        const cardsData = [
+            {
+                id: 1,
+                category: "الحكمة من الخلق",
+                question: "ما الحكمة من خلق الجن والإنس؟",
+                answer: "الحكمة من الخلق هي <strong>عبادة الله وحده لا شريك له</strong>.<br><br>قال تعالى: <span class='ayah'>﴿وَمَا خَلَقْتُ الْجِنَّ وَالْإِنْسَ إِلَّا لِيَعْبُدُونِ﴾</span><br><br>الله لم يخلق الثقلين لحاجة بهم، بل ليعبدوه."
+            },
+            {
+                id: 2,
+                category: "معنى العبادة",
+                question: "ما معنى العبادة في قوله تعالى: ﴿ليعبدون﴾؟",
+                answer: "معنى العبادة في هذا السياق هو <strong>التوحيد</strong>، أي أن يفردوا الله بالعبادة وحده لا شريك له.<br><br>فالعبادة هنا تتضمن جميع أنواع العبادة: الدعاء، والنحر، والسجود، والتوكل، وغيرها."
+            },
+            {
+                id: 3,
+                category: "وجوب التوحيد",
+                question: "ما مكانة التوحيد في الدين الإسلامي؟",
+                answer: "التوحيد هو:<br><ul><li><strong>أعظم أوامر الدين</strong></li><li><strong>أصل الأصول</strong></li><li><strong>الحق الواجب لله على جميع العباد</strong></li></ul><br>وهو الأساس الذي بني عليه الإسلام كله، ولا تصح عبادة بدونه."
+            },
+            {
+                id: 4,
+                category: "فضل التوحيد",
+                question: "ما ثمرة التوحيد للموحد في الدنيا والآخرة؟",
+                answer: "الموحد الذي سلم من الشرك (الأكبر والأصغر) ينال:<br><ul><li><strong>الأمن المطلق</strong> من العذاب</li><li><strong>الهداية الكاملة</strong> في الدنيا والآخرة</li></ul><br>وهذا الأمن والهداية لا يتحققان إلا بكمال التوحيد وسلامته من الشرك."
+            },
+            {
+                id: 5,
+                category: "تكفير الذنوب",
+                question: "كيف يكفر التوحيد من الذنوب؟",
+                answer: "التوحيد سبب لعفو الله عن الذنوب التي هي <strong>دون الشرك</strong>.<br><br>من مات على التوحيد <strong>دخل الجنة يقيناً</strong>، وإن عُذب بقدر ذنوبه فإن مآله الخروج من النار <strong>بفضل توحيده</strong>.<br><br>قال تعالى: ﴿إِنَّ اللَّهَ لَا يَغْفِرُ أَن يُشْرَكَ بِهِ﴾"
+            },
+            {
+                id: 6,
+                category: "حق العباد على الله",
+                question: "ما حق العباد على الله تعالى؟",
+                answer: "حق العباد على الله تعالى: <strong>أن لا يعذب من لا يشرك به شيئاً</strong>.<br><br>وهذا حق <em>تفضل</em> به سبحانه على عباده، لا يستحقونه بأعمالهم، بل هو من فضله ورحمته."
+            },
+            {
+                id: 7,
+                category: "معنى الشهادتين",
+                question: "ما المعنى الصحيح لقول: «لا إله إلا الله»؟",
+                answer: "المعنى الصحيح: <strong>«لا معبود بحق إلا الله»</strong>.<br><br>أما القول بأن معناها «لا معبود إلا الله» فقط فهو <strong>خطأ</strong>؛ لأنه يدخل المعبودات الباطلة في مسمى الإله.<br><br>فالنفي هنا نفي للحقيقة في العبادة، لا نفي للوجود."
+            },
+            {
+                id: 8,
+                category: "أركان الشهادتين",
+                question: "ما أركان قول: «لا إله إلا الله»؟",
+                answer: "لها <strong>ركنان</strong>:<br><ul><li><strong>النفي</strong> في «لا إله»: نفي العبادة عما سوى الله</li><li><strong>الإثبات</strong> في «إلا الله»: إثبات العبادة لله وحده</li></ul><br>ولا يكتمل التوحيد إلا بجمع النفي والإثبات معاً."
+            },
+            {
+                id: 9,
+                category: "شروط الشهادتين",
+                question: "ما شروط قول: «لا إله إلا الله»؟",
+                answer: "لها <strong>ثمانية شروط</strong>:<br><ol><li><strong>العلم</strong>: معرفة معناها</li><li><strong>اليقين</strong>: الجزم بها دون شك</li><li><strong>الإخلاص</strong>: خالصة لله</li><li><strong>الصدق</strong>: من القلب</li><li><strong>المحبة</strong>: محبة لها وما يقتضيه</li><li><strong>الانقياد</strong>: العمل بمقتضاها</li><li><strong>القبول</strong>: قبولها بالقلب</li><li><strong>الكفر بما يعبد من دون الله</strong></li></ol>"
+            },
+            {
+                id: 10,
+                category: "تحقيق التوحيد",
+                question: "ما معنى تحقيق التوحيد؟",
+                answer: "تحقيق التوحيد هو <strong>تخليصه من شوائب الشرك والبدع والمعاصي</strong>.<br><br>فالتوحيد ليس مجرد قول باللسان، بل هو:<br><ul><li>سلامة القلب من الشرك</li><li>سلامة العمل من البدع</li><li>سلامة الجوارح من المعاصي</li></ul>"
+            },
+            {
+                id: 11,
+                category: "السبعون ألفاً",
+                question: "ما صفات السبعين ألفاً الذين يدخلون الجنة بغير حساب؟",
+                answer: "ذكر النبي ﷺ أنهم:<br><ul><li><strong>لا يسترقون</strong>: لا يطلبون الرقية</li><li><strong>ولا يكتوون</strong>: لا يطلبون الكي</li><li><strong>ولا يتطيرون</strong>: لا يتشاؤمون</li><li><strong>وعلى ربهم يتوكلون</strong></li></ul><br>وتركهم لهذه الأمور هو من باب <strong>كمال التوكل والاستغناء عن الخلق</strong>."
+            },
+            {
+                id: 12,
+                category: "توحيد الربوبية",
+                question: "ما هو توحيد الربوبية؟",
+                answer: "توحيد الربوبية: هو <strong>إفراد الله بأفعاله</strong>؛ كالخلق، والرزق، والتدبير، والإحياء، والإماتة.<br><br>وهذا النوع <strong>أقر به المشركون الأوائل</strong> ولم يدخلهم في الإسلام، كما في قولهم: <span class='ayah'>﴿وَلَئِن سَأَلْتَهُم مَّنْ خَلَقَ السَّمَاوَاتِ وَالْأَرْضَ لَيَقُولُنَّ اللَّهُ﴾</span>"
+            },
+            {
+                id: 13,
+                category: "توحيد الألوهية",
+                question: "ما هو توحيد الألوهية؟",
+                answer: "توحيد الألوهية: هو <strong>إفراد الله بأفعال العباد</strong>؛ كالدعاء، والنحر، والسجود، والتوكل، والذبح، والنذر.<br><br>وهو <strong>الذي وقعت فيه الخصومة بين الأنبياء وأقوامهم</strong>، ودعا إليه جميع الرسل."
+            },
+            {
+                id: 14,
+                category: "توحيد الأسماء والصفات",
+                question: "ما هو توحيد الأسماء والصفات؟",
+                answer: "توحيد الأسماء والصفات: هو <strong>إثبات ما أثبته الله لنفسه أو أثبته له رسوله ﷺ</strong>، وتنزيهه عن مشابهة الخلق، مع عدم محاولة إدراك كيفية الصفات.<br><br>وهو يتضمن:<br><ul><li>الإثبات بلا تمثيل</li><li>التنزيه بلا تحريف</li><li>الأخذ بلا تكييف</li><li>التسليم بلا إلهام</li></ul>"
+            },
+            {
+                id: 15,
+                category: "الخوف من الشرك",
+                question: "لماذا يعتبر الشرك أعظم الذنوب؟",
+                answer: "الشرك هو <strong>أعظم الذنوب</strong>؛ لأن الله <strong>لا يغفره</strong> لمن مات عليه.<br><br>قال تعالى: <span class='ayah'>﴿إِنَّ اللَّهَ لَا يَغْفِرُ أَن يُشْرَكَ بِهِ وَيَغْفِرُ مَا دُونَ ذَٰلِكَ لِمَن يَشَاءُ﴾</span><br><br>وهو ظلم عظيم لله، وإنكار لنعمه، وإهدار لحقه."
+            },
+            {
+                id: 16,
+                category: "أقسام الشرك",
+                question: "ما أقسام الشرك؟",
+                answer: "الشرك على قسمين:<br><br><strong>1. الشرك الأكبر:</strong><br>يسوي فيه العبد غير الله بالله فيما هو من خصائص الله. وهو <strong>محبط لجميع الأعمال ومخلد في النار</strong>.<br><br><strong>2. الشرك الأصغر:</strong><br>كيسير الرياء والحلف بغير الله. وهو <strong>لا يخرج من الملة</strong> لكنه أعظم من الكبائر."
+            },
+            {
+                id: 17,
+                category: "لبس الحلقة والخيط",
+                question: "ما حكم لبس الحلقة والخيط بقصد رفع البلاء؟",
+                answer: "لبس الحلقة والخيط <strong>بقصد رفع البلاء أو دفعه</strong> يعتبر <strong>شركاً</strong>.<br><br>لأنه <strong>تعلق بغير الله في جلب نفع أو دفع ضر</strong>، وهذا من أنواع الشرك الأصغر أو الأكبر حسب النية."
+            },
+            {
+                id: 18,
+                category: "التمائم",
+                question: "ما هي التمائم وما حكمها؟",
+                answer: "<strong>التمائم:</strong> هي خرزات أو أشياء تعلق على الأطفال أو السيارات لدفع العين أو البلاء.<br><br>وحكمها: <strong>شرك</strong>؛ لأنها تعلق بغير الله في جلب نفع أو دفع ضر.<br><br>قال النبي ﷺ: «من تعلق تميمة فلا أتم الله له»"
+            },
+            {
+                id: 19,
+                category: "الرقى",
+                question: "ما حكم الرقى؟",
+                answer: "الرقى <strong>مشروعة</strong> إذا:<br><ul><li>خلت من الشرك</li><li>كانت بالقرآن أو الأسماء الحسنى</li></ul><br>و<strong>ممنوعة</strong> إذا:<br><ul><li>اشتملت على استغاثة بغير الله</li><li>كانت بكلام لا يفهم</li><li>كانت بأسماء الجن أو الشياطين</li></ul>"
+            },
+            {
+                id: 20,
+                category: "التولة",
+                question: "ما هي التولة وما حكمها؟",
+                answer: "<strong>التولة:</strong> شيء يصنعه السحرة يزعمون أنه يحبب المرأة إلى زوجها أو يبغضها إليه.<br><br>وهي نوع من <strong>السحر والشرك</strong>؛ لأنها تعلق بغير الله في تغيير القلوب، وهذا من خصائص الله وحده."
+            },
+            {
+                id: 21,
+                category: "التبرك بالأشجار والأحجار",
+                question: "ما حكم التبرك بالأشجار والأحجار؟",
+                answer: "التبرك بالأشجار والأحجار: هو <strong>طلب البركة منها ورجاؤها</strong>.<br><br>وهو <strong>شرك</strong>؛ لأن البركة تطلب من الله وحده، ولا يجوز التعلق بمخلوق في جلب نفع أو دفع ضر.<br><br>أما التبرك بآثار الأنبياء فهو خلاف ذلك."
+            },
+            {
+                id: 22,
+                category: "التطير",
+                question: "ما هو التطير وما حكمه؟",
+                answer: "<strong>التطير:</strong> هو <strong>التشاؤم</strong> بالطيور أو الأسماء أو الألوان أو الأرقام.<br><br>وهو من <strong>أعمال الجاهلية</strong> التي تبطل كمال التوحيد.<br><br>قال النبي ﷺ: «لا عدوى ولا طيرة، ويعجبني الفأل»<br><br>والفأل: التفاؤل بأسماء الله وكلماته."
+            }
+        ];
+
+        let cardStates = {};
+        let currentFilter = 'all';
+
+        function init() {
+            // Load saved states
+            const saved = localStorage.getItem('flashcardStates');
+            if (saved) {
+                cardStates = JSON.parse(saved);
+            }
+            renderCards();
+            updateStats();
+        }
+
+        function renderCards() {
+            const container = document.getElementById('cardsContainer');
+            container.innerHTML = '';
+
+            const filteredCards = cardsData.filter(card => {
+                if (currentFilter === 'all') return true;
+                return cardStates[card.id] === currentFilter;
+            });
+
+            filteredCards.forEach((card, index) => {
+                const state = cardStates[card.id] || '';
+                const cardEl = document.createElement('div');
+                cardEl.className = `flip-card ${state}`;
+                cardEl.style.animationDelay = `${index * 0.05}s`;
+                cardEl.innerHTML = `
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <div class="card-number">${card.id}</div>
+                            <div class="status-badge"></div>
+                            <span class="card-category">${card.category}</span>
+                            <div class="card-question">${card.question}</div>
+                            <div class="card-hint">
+                                <span>👆</span> اضغط لرؤية الإجابة
+                            </div>
+                            <div class="flip-icon">↻</div>
+                        </div>
+                        <div class="flip-card-back">
+                            <span class="card-category">${card.category}</span>
+                            <div class="card-answer">${card.answer}</div>
+                            <div class="card-actions">
+                                <button class="action-btn btn-know ${state === 'known' ? 'active' : ''}" onclick="setCardState(${card.id}, 'known', event)">
+                                    ✓ أحسنتها
+                                </button>
+                                <button class="action-btn btn-dont-know ${state === 'unknown' ? 'active' : ''}" onclick="setCardState(${card.id}, 'unknown', event)">
+                                    ✗ تحتاج مراجعة
+                                </button>
+                                <button class="action-btn btn-review ${state === 'review' ? 'active' : ''}" onclick="setCardState(${card.id}, 'review', event)">
+                                    ⚠ مراجعة لاحقة
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                cardEl.addEventListener('click', function(e) {
+                    if (!e.target.closest('.action-btn')) {
+                        this.classList.toggle('flipped');
+                    }
+                });
+
+                container.appendChild(cardEl);
+            });
+        }
+
+        function setCardState(id, state, event) {
+            event.stopPropagation();
+            const current = cardStates[id];
+            if (current === state) {
+                delete cardStates[id];
+            } else {
+                cardStates[id] = state;
+            }
+            localStorage.setItem('flashcardStates', JSON.stringify(cardStates));
+            renderCards();
+            updateStats();
+        }
+
+        function updateStats() {
+            const known = Object.values(cardStates).filter(s => s === 'known').length;
+            const unknown = Object.values(cardStates).filter(s => s === 'unknown').length;
+            const review = Object.values(cardStates).filter(s => s === 'review').length;
+            const total = cardsData.length;
+            const answered = known + unknown + review;
+
+            document.getElementById('statKnown').textContent = known;
+            document.getElementById('statUnknown').textContent = unknown;
+            document.getElementById('statReview').textContent = review;
+            document.getElementById('statTotal').textContent = total;
+
+            const percentage = Math.round((answered / total) * 100);
+            document.getElementById('progressFill').style.width = percentage + '%';
+            document.getElementById('progressText').textContent = percentage + '% مكتمل';
+        }
+
+        function filterCards(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            renderCards();
+        }
+
+        function resetAll() {
+            if (confirm('هل تريد إعادة تعيين جميع البطاقات؟')) {
+                cardStates = {};
+                localStorage.removeItem('flashcardStates');
+                currentFilter = 'all';
+                document.querySelectorAll('.filter-btn').forEach((btn, i) => {
+                    btn.classList.toggle('active', i === 0);
+                });
+                renderCards();
+                updateStats();
+            }
+        }
+
+        // Initialize
+        init();
+    </script>
+</body>
+</html>
